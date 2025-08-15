@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MTSS Interactive Resource Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Supportive Neutrals -->
+    <!-- Application Structure Plan: The application is structured around the primary user distinction: Staff vs. Parents. It starts with a clear audience selection screen. This choice was made because the information needs and technical language for each group are significantly different. Clicking a role reveals a dedicated view, hiding the other. This single-page application (SPA) approach uses JavaScript to toggle content visibility, creating a seamless experience without page reloads. Within each view, information is organized into a clean, card-based layout, making it easy to scan and find relevant topics. The core concept of the tiered system is visualized as an interactive diagram to improve comprehension over a simple text list. This user-flow—Select Role -> Explore Topics -> Interact with Visuals—is designed for maximum clarity and ease of use. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: The 3 Tiers of MTSS support. -> Goal: Organize & Explain. -> Viz/Presentation Method: An interactive, stacked-bar diagram built with HTML/CSS. -> Interaction: Clicking on a tier reveals its detailed description. -> Justification: A visual, interactive diagram is more engaging and easier to understand than a static list of text. It spatially represents the hierarchy of support. -> Library/Method: Vanilla JS, HTML, Tailwind CSS.
+        - Report Info: Resource categories (STAR 360, BHT, etc.). -> Goal: Inform & Provide Links. -> Viz/Presentation Method: A responsive grid of content cards. -> Interaction: Each card contains clearly labeled buttons for external links. -> Justification: Cards are a standard, highly scannable UI pattern for presenting distinct blocks of information, ideal for a resource hub. -> Library/Method: HTML, Tailwind CSS.
+        - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .tier-card.active {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.visible {
+            display: block;
+        }
+        .tier-diagram-bar {
+            transition: all 0.3s ease-in-out;
+            cursor: pointer;
+        }
+        .tier-diagram-bar.selected {
+            filter: brightness(1.1);
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800">
+
+    <div id="app" class="container mx-auto p-4 sm:p-6 lg:p-8 min-h-screen flex flex-col items-center">
+
+        <header id="main-header" class="w-full max-w-5xl text-center mb-8">
+            <h1 class="text-3xl sm:text-4xl font-bold text-sky-800">MTSS Resource Hub</h1>
+            <p class="text-stone-600 mt-2 text-lg">A guide to our Multi-Tiered System of Supports.</p>
+        </header>
+
+        <main id="main-content" class="w-full max-w-5xl flex-grow">
+            
+            <div id="audience-selector" class="text-center transition-opacity duration-500 ease-in-out">
+                <h2 class="text-2xl font-semibold mb-6">Who are you?</h2>
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <button onclick="showContent('staff')" class="bg-sky-700 text-white font-semibold py-3 px-8 rounded-lg shadow-md hover:bg-sky-800 transition-all duration-300 transform hover:-translate-y-1">
+                        I am Staff
+                    </button>
+                    <button onclick="showContent('parents')" class="bg-emerald-600 text-white font-semibold py-3 px-8 rounded-lg shadow-md hover:bg-emerald-700 transition-all duration-300 transform hover:-translate-y-1">
+                        I am a Parent / Guardian
+                    </button>
+                </div>
+            </div>
+
+            <div id="staff-content" class="content-section">
+                <button onclick="goBack()" class="mb-6 text-sky-700 font-semibold hover:underline">&larr; Back to Role Selection</button>
+                <h2 class="text-3xl font-bold text-center mb-8 text-sky-800">Resources for Staff</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-stone-200">
+                        <h3 class="text-2xl font-bold mb-4 flex items-center"><span class="text-3xl mr-3">🌟</span> STAR 360 Testing</h3>
+                        <p class="text-stone-600 mb-4">A powerful tool for screening, progress monitoring, and diagnosing student needs.</p>
+                        <ul class="space-y-3 text-stone-700">
+                            <li><strong>Access Data:</strong> Use your school credentials on the portal.</li>
+                            <li><strong>Interpretation:</strong> Focus on scaled scores, percentile ranks, and instructional recommendations.</li>
+                        </ul>
+                        <div class="mt-6 flex flex-wrap gap-3">
+                            <a href="#" class="bg-sky-100 text-sky-800 font-semibold py-2 px-4 rounded-md hover:bg-sky-200 transition">Access Portal</a>
+                            <a href="#" class="bg-stone-100 text-stone-800 font-semibold py-2 px-4 rounded-md hover:bg-stone-200 transition">View How-To Guides</a>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-stone-200">
+                        <h3 class="text-2xl font-bold mb-4 flex items-center"><span class="text-3xl mr-3">🤝</span> Behavioral Health (BHT)</h3>
+                        <p class="text-stone-600 mb-4">Support for students' social and emotional well-being.</p>
+                        <ul class="space-y-3 text-stone-700">
+                            <li><strong>Referral Process:</strong> Use the official form to refer a student for support.</li>
+                            <li><strong>In-School Team:</strong> Connect with our School Counselor, Social Worker, and School Psychologist.</li>
+                        </ul>
+                        <div class="mt-6 flex flex-wrap gap-3">
+                            <a href="#" class="bg-sky-100 text-sky-800 font-semibold py-2 px-4 rounded-md hover:bg-sky-200 transition">BHT Referral Form</a>
+                            <a href="#" class="bg-stone-100 text-stone-800 font-semibold py-2 px-4 rounded-md hover:bg-stone-200 transition">External Resources</a>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-stone-200">
+                        <h3 class="text-2xl font-bold mb-4 flex items-center"><span class="text-3xl mr-3">📅</span> Attendance Interventions</h3>
+                        <p class="text-stone-600 mb-4">A tiered approach to address attendance concerns and support student success.</p>
+                        <ul class="space-y-3 text-stone-700">
+                            <li><strong>Initial Contact:</strong> Follow protocol for parent/guardian outreach.</li>
+                            <li><strong>Interventions:</strong> Implement strategies as outlined in the school handbook.</li>
+                        </ul>
+                         <div class="mt-6 flex flex-wrap gap-3">
+                            <a href="#" class="bg-sky-100 text-sky-800 font-semibold py-2 px-4 rounded-md hover:bg-sky-200 transition">Read School Policy</a>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-stone-200 md:col-span-2">
+                        <h3 class="text-2xl font-bold mb-4 flex items-center"><span class="text-3xl mr-3">🍎</span> Academic Interventions</h3>
+                        <p class="text-stone-600 mb-6">This tiered system ensures every student receives the appropriate level of instruction. Click a tier below to see examples and details.</p>
+                        
+                        <div id="staff-tier-diagram" class="space-y-2 mb-4">
+                            <div onclick="toggleTier('staff', 3)" class="tier-diagram-bar bg-red-400 text-white p-4 rounded-lg font-bold text-center shadow">Tier 3: Intensive, Individualized Support</div>
+                            <div onclick="toggleTier('staff', 2)" class="tier-diagram-bar bg-amber-400 text-white p-4 rounded-lg font-bold text-center shadow">Tier 2: Targeted, Small-Group Support</div>
+                            <div onclick="toggleTier('staff', 1)" class="tier-diagram-bar bg-sky-500 text-white p-4 rounded-lg font-bold text-center shadow">Tier 1: Universal, High-Quality Instruction</div>
+                        </div>
+                        
+                        <div id="staff-tier-details" class="mt-4 p-4 bg-stone-100 rounded-lg min-h-[100px]">
+                            <div id="staff-tier-1-content" class="tier-content hidden">
+                                <h4 class="font-bold text-lg text-sky-800">Tier 1 Details</h4>
+                                <p class="text-stone-700 mt-1">Universal strategies and high-quality instruction for all students in the general education classroom. Examples include differentiated instruction, flexible grouping, and collaborative learning activities.</p>
+                            </div>
+                            <div id="staff-tier-2-content" class="tier-content hidden">
+                                <h4 class="font-bold text-lg text-amber-800">Tier 2 Details</h4>
+                                <p class="text-stone-700 mt-1">Targeted, small-group interventions for students who need additional support to meet grade-level expectations. Examples include small-group reading fluency practice or targeted math fact fluency groups.</p>
+                            </div>
+                             <div id="staff-tier-3-content" class="tier-content hidden">
+                                <h4 class="font-bold text-lg text-red-800">Tier 3 Details</h4>
+                                <p class="text-stone-700 mt-1">Intensive, individualized interventions for students who are not responding to Tier 1 and Tier 2 support. Examples include one-on-one tutoring or specialized academic programs.</p>
+                            </div>
+                            <p id="staff-tier-placeholder" class="text-stone-500">Select a tier above to learn more.</p>
+                        </div>
+                        <div class="mt-6">
+                            <a href="#" class="bg-sky-100 text-sky-800 font-semibold py-2 px-4 rounded-md hover:bg-sky-200 transition">View All Available Resources</a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div id="parents-content" class="content-section">
+                <button onclick="goBack()" class="mb-6 text-emerald-700 font-semibold hover:underline">&larr; Back to Role Selection</button>
+                <h2 class="text-3xl font-bold text-center mb-8 text-emerald-800">Resources for Parents & Guardians</h2>
+                
+                <div class="space-y-8">
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-stone-200">
+                        <h3 class="text-2xl font-bold mb-4 flex items-center"><span class="text-3xl mr-3">🌟</span> What is MTSS?</h3>
+                        <p class="text-stone-600">MTSS (Multi-Tiered System of Supports) is our school's way of making sure every student gets the help they need to be successful. We use different levels of support to meet each child's unique needs, just like a doctor gives different types of care depending on what a patient needs.</p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-stone-200">
+                        <h3 class="text-2xl font-bold mb-4 flex items-center"><span class="text-3xl mr-3">📝</span> STAR 360 Testing Explained</h3>
+                        <p class="text-stone-600 mb-4">The STAR 360 test is a computer test that helps us understand your child's academic strengths and identify any areas where they might need more support. The results help teachers decide what kind of teaching will be best for your child.</p>
+                        <div class="bg-emerald-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-emerald-800">How to Support at Home:</h4>
+                            <ul class="list-disc list-inside mt-2 text-stone-700 space-y-1">
+                                <li><strong>Reading:</strong> Read with your child every day, even just for 15-20 minutes.</li>
+                                <li><strong>Math:</strong> Practice simple math facts and use math in everyday life, like counting or measuring.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-stone-200">
+                        <h3 class="text-2xl font-bold mb-4 flex items-center"><span class="text-3xl mr-3">🏡</span> How We Support Your Child</h3>
+                        <p class="text-stone-600 mb-6">We have three levels of support to help every student thrive. Click on a tier below to see what it means for your child.</p>
+                        
+                        <div id="parent-tier-diagram" class="space-y-2 mb-4">
+                            <div onclick="toggleTier('parent', 3)" class="tier-diagram-bar bg-red-400 text-white p-4 rounded-lg font-bold text-center shadow">Tier 3: Individualized Help</div>
+                            <div onclick="toggleTier('parent', 2)" class="tier-diagram-bar bg-amber-400 text-white p-4 rounded-lg font-bold text-center shadow">Tier 2: Small Group Support</div>
+                            <div onclick="toggleTier('parent', 1)" class="tier-diagram-bar bg-emerald-500 text-white p-4 rounded-lg font-bold text-center shadow">Tier 1: What All Students Get</div>
+                        </div>
+                        
+                        <div id="parent-tier-details" class="mt-4 p-4 bg-stone-100 rounded-lg min-h-[100px]">
+                            <div id="parent-tier-1-content" class="tier-content hidden">
+                                <h4 class="font-bold text-lg text-emerald-800">Tier 1 Details</h4>
+                                <p class="text-stone-700 mt-1">This is the high-quality teaching that all students receive in their regular classroom.</p>
+                            </div>
+                            <div id="parent-tier-2-content" class="tier-content hidden">
+                                <h4 class="font-bold text-lg text-amber-800">Tier 2 Details</h4>
+                                <p class="text-stone-700 mt-1">For students who need a little extra help, we provide small-group support. This might be a small group that works on reading with a teacher or gets extra practice with math skills.</p>
+                            </div>
+                             <div id="parent-tier-3-content" class="tier-content hidden">
+                                <h4 class="font-bold text-lg text-red-800">Tier 3 Details</h4>
+                                <p class="text-stone-700 mt-1">For students who need more intensive help, we offer one-on-one or very small-group support.</p>
+                            </div>
+                            <p id="parent-tier-placeholder" class="text-stone-500">Select a tier above to learn more.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="bg-white p-6 rounded-xl shadow-lg border border-stone-200">
+                            <h3 class="text-2xl font-bold mb-4 flex items-center"><span class="text-3xl mr-3">🤝</span> Behavioral Health</h3>
+                            <p class="text-stone-600">Your child's social and emotional well-being is important to us. Our Behavioral Health Team is here to help. Please don't hesitate to reach out if you have concerns.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-lg border border-stone-200">
+                            <h3 class="text-2xl font-bold mb-4 flex items-center"><span class="text-3xl mr-3">📅</span> Why Attendance Matters</h3>
+                            <p class="text-stone-600">Coming to school every day helps your child stay on track with learning and make friends. We are here to partner with you to resolve any attendance issues.</p>
+                        </div>
+                    </div>
+
+                     <div class="bg-white p-6 rounded-xl shadow-lg border border-stone-200 text-center">
+                        <h3 class="text-2xl font-bold mb-4 flex items-center justify-center"><span class="text-3xl mr-3">📞</span> Contact Information</h3>
+                        <p class="text-stone-600">If you have any questions about MTSS or your child's progress, please feel free to reach out.</p>
+                        <div class="mt-4 text-lg">
+                            <p><strong>School Phone:</strong> [Insert Phone Number]</p>
+                            <p><strong>School Email:</strong> [Insert Email Address]</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const audienceSelector = document.getElementById('audience-selector');
+        const staffContent = document.getElementById('staff-content');
+        const parentsContent = document.getElementById('parents-content');
+        let activeTier = { staff: null, parent: null };
+
+        function showContent(audience) {
+            audienceSelector.style.opacity = '0';
+            setTimeout(() => {
+                audienceSelector.classList.remove('visible');
+                audienceSelector.classList.add('hidden');
+
+                if (audience === 'staff') {
+                    staffContent.classList.add('visible');
+                } else if (audience === 'parents') {
+                    parentsContent.classList.add('visible');
+                }
+            }, 300);
+        }
+
+        function goBack() {
+            staffContent.classList.remove('visible');
+            parentsContent.classList.remove('visible');
+            
+            setTimeout(() => {
+                audienceSelector.classList.remove('hidden');
+                audienceSelector.classList.add('visible');
+                audienceSelector.style.opacity = '1';
+            }, 100);
+        }
+
+        function toggleTier(audience, tierNumber) {
+            const diagram = document.getElementById(`${audience}-tier-diagram`);
+            const allTiers = diagram.querySelectorAll('.tier-diagram-bar');
+            const selectedTierBar = allTiers[allTiers.length - tierNumber];
+            
+            allTiers.forEach(bar => bar.classList.remove('selected'));
+            
+            const placeholder = document.getElementById(`${audience}-tier-placeholder`);
+            const allContent = document.querySelectorAll(`#${audience}-tier-details .tier-content`);
+            
+            allContent.forEach(content => content.classList.add('hidden'));
+            
+            if (activeTier[audience] === tierNumber) {
+                placeholder.classList.remove('hidden');
+                activeTier[audience] = null;
+            } else {
+                placeholder.classList.add('hidden');
+                const activeContent = document.getElementById(`${audience}-tier-${tierNumber}-content`);
+                activeContent.classList.remove('hidden');
+                selectedTierBar.classList.add('selected');
+                activeTier[audience] = tierNumber;
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            audienceSelector.classList.add('visible');
+            audienceSelector.style.opacity = '1';
+        });
+    </script>
+
+</body>
+</html>
